@@ -14,7 +14,7 @@ import { NzIconDirective } from 'ng-zorro-antd/icon';
 import { NzTooltipDirective } from 'ng-zorro-antd/tooltip';
 import { NzFloatButtonComponent } from 'ng-zorro-antd/float-button';
 import { ScheduleState } from '../../state/schedule.state';
-import { getCalendarWeek, getCurrentWeek, getWeekByYearAndWeek } from '../../utils/week-utils';
+import { getCurrentWeek, getWeekForDate, getWeekByYearAndWeek } from '../../utils/week-utils';
 
 @Component({
     selector: 'fc-schedule-view',
@@ -108,7 +108,7 @@ export class ScheduleViewComponent implements OnInit {
     }
 
     onSwitchToWeek(date: Date) {
-        const week = getWeekByYearAndWeek(date.getFullYear(), getCalendarWeek(date));
+        const week = getWeekForDate(date);
         this.router.navigate(['/schedule', week.year, week.calendarWeek]);
     }
 
