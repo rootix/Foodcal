@@ -1,0 +1,1 @@
+ALTER SEQUENCE IF EXISTS public.recipe_id_seq RENAME TO dish_id_seq;
