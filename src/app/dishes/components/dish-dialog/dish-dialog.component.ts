@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EMPTY, Observable } from 'rxjs';
 import { finalize } from 'rxjs/operators';
@@ -28,8 +28,8 @@ import { NzWaveDirective } from 'ng-zorro-antd/core/wave';
     ],
 })
 export class DishDialogComponent {
-    isOpen = false;
-    isNew = false;
+    readonly isOpen = signal(false);
+    readonly isNew = signal(false);
 
     readonly form = new FormGroup({
         id: new FormControl<number | null>(null),
@@ -37,20 +37,20 @@ export class DishDialogComponent {
         url: new FormControl<string | null>(null),
     });
 
-    loading = false;
+    readonly loading = signal(false);
 
     private submitHandler: (dish: DishFormValue) => Observable<void> = (_) => EMPTY;
 
     open(dish: Partial<Dish>, submitHandler: (dish: DishFormValue) => Observable<void>) {
         this.form.reset();
-        this.isNew = !dish.id;
+        this.isNew.set(!dish.id);
         this.submitHandler = submitHandler;
         this.form.patchValue({
             id: dish.id ?? null,
             name: dish.name ?? '',
             url: dish.url ?? null,
         });
-        this.isOpen = true;
+        this.isOpen.set(true);
     }
 
     onSubmit() {
@@ -60,11 +60,11 @@ export class DishDialogComponent {
             return;
         }
 
-        this.loading = true;
+        this.loading.set(true);
         this.submitHandler(this.form.getRawValue())
-            .pipe(finalize(() => (this.loading = false)))
+            .pipe(finalize(() => this.loading.set(false)))
             .subscribe((_) => {
-                this.isOpen = false;
+                this.isOpen.set(false);
             });
     }
 }

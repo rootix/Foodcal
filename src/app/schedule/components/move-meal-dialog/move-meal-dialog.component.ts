@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EMPTY, Observable } from 'rxjs';
 import { finalize } from 'rxjs/operators';
@@ -31,10 +31,10 @@ import { NzWaveDirective } from 'ng-zorro-antd/core/wave';
     ],
 })
 export class MoveMealDialogComponent {
-    isOpen = false;
-    loading = false;
-    title = '';
-    submitLabel = '';
+    readonly isOpen = signal(false);
+    readonly loading = signal(false);
+    readonly title = signal('');
+    readonly submitLabel = signal('');
     MealType = MealType;
 
     readonly form = new FormGroup({
@@ -54,19 +54,19 @@ export class MoveMealDialogComponent {
         this.form.reset();
         this.form.patchValue({ targetDate: initialDate, targetType: initialType });
         this.submitHandler = submitHandler;
-        this.title = title;
-        this.submitLabel = submitLabel;
-        this.isOpen = true;
+        this.title.set(title);
+        this.submitLabel.set(submitLabel);
+        this.isOpen.set(true);
     }
 
     onSubmit(): void {
         this.form.markAllAsTouched();
         if (this.form.invalid) return;
-        this.loading = true;
+        this.loading.set(true);
         this.submitHandler(this.form.getRawValue() as { targetDate: Date; targetType: MealType })
-            .pipe(finalize(() => (this.loading = false)))
+            .pipe(finalize(() => this.loading.set(false)))
             .subscribe(() => {
-                this.isOpen = false;
+                this.isOpen.set(false);
             });
     }
 }

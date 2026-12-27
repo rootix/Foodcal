@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, DestroyRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, DestroyRef, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Store } from '@ngxs/store';
@@ -49,8 +49,8 @@ export class MealDialogComponent implements OnInit, OnDestroy {
         .pipe(map((dishes) => [...dishes].sort((a, b) => a.name.localeCompare(b.name))));
     allDishesLoading$: Observable<boolean> = this.store.select(DishState.loading);
 
-    isOpen = false;
-    isNew = false;
+    readonly isOpen = signal(false);
+    readonly isNew = signal(false);
 
     readonly form = new FormGroup({
         id: new FormControl<number | null>(null),
@@ -60,21 +60,21 @@ export class MealDialogComponent implements OnInit, OnDestroy {
         notes: new FormControl<string | null>(null),
     });
 
-    submitLoading = false;
-    isSelectOpen = false;
+    readonly submitLoading = signal(false);
+    readonly isSelectOpen = signal(false);
+    readonly isReorderVisible = signal(false);
+    readonly searchText = signal('');
     isCreatingDish = false;
-    isReorderVisible = false;
-    searchText = '';
 
     private submitHandler: (meal: MealFormValue) => Observable<void> = (_) => EMPTY;
 
     private readonly captureEnter = (event: KeyboardEvent): void => {
-        if (event.key !== 'Enter' || !this.isSelectOpen || !this.searchText.trim()) return;
-        if (this.hasExactDishMatch(this.searchText.trim())) return;
+        if (event.key !== 'Enter' || !this.isSelectOpen() || !this.searchText().trim()) return;
+        if (this.hasExactDishMatch(this.searchText().trim())) return;
         if (document.querySelector('.ant-select-dropdown .ant-select-item-option-active')) return;
         event.preventDefault();
         event.stopPropagation();
-        void this.createAndAddDish(this.searchText.trim());
+        void this.createAndAddDish(this.searchText().trim());
     };
 
     ngOnInit() {
@@ -99,8 +99,8 @@ export class MealDialogComponent implements OnInit, OnDestroy {
 
     open(meal: Partial<Meal>, submitHandler: (meal: MealFormValue) => Observable<void>) {
         this.form.reset();
-        this.isReorderVisible = false;
-        this.isNew = !meal.id;
+        this.isReorderVisible.set(false);
+        this.isNew.set(!meal.id);
         this.submitHandler = submitHandler;
         this.form.patchValue({
             id: meal.id ?? null,
@@ -109,7 +109,7 @@ export class MealDialogComponent implements OnInit, OnDestroy {
             dishes: meal.dishes ? meal.dishes.map((d) => d.name) : [],
             notes: meal.notes ?? null,
         });
-        this.isOpen = true;
+        this.isOpen.set(true);
     }
 
     get selectedDishes(): string[] {
@@ -134,7 +134,7 @@ export class MealDialogComponent implements OnInit, OnDestroy {
     }
 
     get showCreateOption(): boolean {
-        return !!this.searchText && !this.hasExactDishMatch(this.searchText);
+        return !!this.searchText() && !this.hasExactDishMatch(this.searchText());
     }
 
     private async createAndAddDish(name: string): Promise<void> {
@@ -146,8 +146,8 @@ export class MealDialogComponent implements OnInit, OnDestroy {
         try {
             await firstValueFrom(this.store.dispatch(new CreateDish({ id: null, name, url: null })));
             this.form.controls.dishes.setValue([...current, name]);
-            this.searchText = '';
-            this.isSelectOpen = false;
+            this.searchText.set('');
+            this.isSelectOpen.set(false);
         } finally {
             this.isCreatingDish = false;
         }
@@ -169,11 +169,11 @@ export class MealDialogComponent implements OnInit, OnDestroy {
             dishes: resolvedDishes,
         } as MealFormValue;
 
-        this.submitLoading = true;
+        this.submitLoading.set(true);
         this.submitHandler(mealValue)
-            .pipe(finalize(() => (this.submitLoading = false)))
+            .pipe(finalize(() => this.submitLoading.set(false)))
             .subscribe((_) => {
-                this.isOpen = false;
+                this.isOpen.set(false);
             });
     }
 }

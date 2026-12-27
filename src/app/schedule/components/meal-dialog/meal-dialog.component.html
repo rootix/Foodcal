@@ -1,12 +1,13 @@
 <nz-modal
-    [(nzVisible)]="isOpen"
+    [nzVisible]="isOpen()"
+    (nzVisibleChange)="isOpen.set($event)"
     [nzTitle]="modalTitle"
     [nzContent]="modalContent"
     [nzFooter]="modalFooter"
-    (nzOnCancel)="isOpen = false"
+    (nzOnCancel)="isOpen.set(false)"
 >
     <ng-template #modalTitle>
-        {{ isNew ? 'Neues Menü' : 'Menü bearbeiten' }}
+        {{ isNew() ? 'Neues Menü' : 'Menü bearbeiten' }}
     </ng-template>
 
     <ng-template #modalContent>
@@ -19,11 +20,11 @@
                         nzMode="multiple"
                         nzShowSearch
                         formControlName="dishes"
-                        [nzOpen]="isSelectOpen"
-                        (nzOpenChange)="isSelectOpen = $event"
+                        [nzOpen]="isSelectOpen()"
+                        (nzOpenChange)="isSelectOpen.set($event)"
                         [nzNotFoundContent]="notFoundTemplate"
                         [nzOptionOverflowSize]="5"
-                        (nzOnSearch)="searchText = $event"
+                        (nzOnSearch)="searchText.set($event)"
                     >
                         @for (item of allDishes$ | async; track item.id) {
                             <nz-option
@@ -34,11 +35,11 @@
                         }
                         <nz-option
                             nzCustomContent
-                            [nzLabel]="'+ \'' + searchText + '\' erstellen'"
-                            [nzValue]="'__create__:' + searchText"
+                            [nzLabel]="'+ \'' + searchText() + '\' erstellen'"
+                            [nzValue]="'__create__:' + searchText()"
                             [nzHide]="!showCreateOption"
                         >
-                            <span style="color: rgba(0, 0, 0, 0.45)">+ '{{ searchText }}' erstellen</span>
+                            <span style="color: rgba(0, 0, 0, 0.45)">+ '{{ searchText() }}' erstellen</span>
                         </nz-option>
                     </nz-select>
                     <ng-template #notFoundTemplate>
@@ -53,12 +54,12 @@
                             nzType="link"
                             nzSize="small"
                             class="reorder-toggle"
-                            (click)="isReorderVisible = !isReorderVisible"
+                            (click)="isReorderVisible.set(!isReorderVisible())"
                         >
-                            {{ isReorderVisible ? 'Reihenfolge ausblenden' : 'Reihenfolge ändern' }}
+                            {{ isReorderVisible() ? 'Reihenfolge ausblenden' : 'Reihenfolge ändern' }}
                         </button>
                     }
-                    @if (selectedDishes.length > 1 && isReorderVisible) {
+                    @if (selectedDishes.length > 1 && isReorderVisible()) {
                         <ol class="dish-order-list">
                             @for (
                                 name of selectedDishes;
@@ -106,9 +107,9 @@
         </form>
     </ng-template>
     <ng-template #modalFooter>
-        <button nz-button nzType="default" (click)="isOpen = false">Abbrechen</button>
-        <button nz-button nzType="primary" (click)="onSubmit()" [nzLoading]="submitLoading">
-            {{ isNew ? 'Erstellen' : 'Aktualisieren' }}
+        <button nz-button nzType="default" (click)="isOpen.set(false)">Abbrechen</button>
+        <button nz-button nzType="primary" (click)="onSubmit()" [nzLoading]="submitLoading()">
+            {{ isNew() ? 'Erstellen' : 'Aktualisieren' }}
         </button>
     </ng-template>
 </nz-modal>

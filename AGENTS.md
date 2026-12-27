@@ -2,7 +2,7 @@
 
 Foodcal is a weekly meal planning app where users assign dishes to Lunch/Dinner slots across a week.
 
-**Stack:** Angular 21 (zoneless, standalone) · NGXS · ng-zorro-antd · Supabase (PostgreSQL) · date-fns · Ramda · Netlify
+**Stack:** Angular 22 (zoneless, standalone) · NGXS · ng-zorro-antd · Supabase (PostgreSQL) · date-fns · Ramda · Netlify
 
 **Locale:** German (de-CH) — all UI strings are in German.
 
@@ -40,3 +40,9 @@ No test suite. Before committing: lint, format, verify build.
 **Date conversion:** API strings ↔ `Date` objects via `toDateFromApi()` / `toApiStringFromDate()` in `shared/utils/date-utils.ts`.
 
 **Auth token** is persisted via `withNgxsStoragePlugin({ keys: ['auth.token'] })`.
+
+**Date adapter:** ng-zorro 22+ has no default date engine. `provideNzNativeDateAdapter({ locale: 'de-CH', firstDayOfWeek: 1 })` in `main.ts` is required for `nz-date-picker` (DatePipe-like formatting, German names). Do not replace it with the date-fns adapter without configuring a German locale.
+
+**Change detection:** components use the default `OnPush` strategy and the app is zoneless. Any state that changes outside of template events (async callbacks, `open()`-style calls from a parent) must be a signal, otherwise the view is not refreshed.
+
+**Linting:** ESLint uses flat config (`eslint.config.js`); the legacy `.eslintrc.json` format is unsupported by angular-eslint 22+.

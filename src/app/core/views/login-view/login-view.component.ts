@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Store } from '@ngxs/store';
@@ -37,8 +37,8 @@ export class LoginViewComponent {
     private router = inject(Router);
     private destroyRef = inject(DestroyRef);
 
-    loading = false;
-    loginFailed: false | string = false;
+    readonly loading = signal(false);
+    readonly loginFailed = signal<string | null>(null);
 
     readonly form = new FormGroup({
         username: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
@@ -52,20 +52,20 @@ export class LoginViewComponent {
             return;
         }
 
-        this.loading = true;
+        this.loading.set(true);
         this.store
             .dispatch(new Login(this.form.controls.username.value, this.form.controls.password.value))
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe(
                 (_) => this.router.navigate(['/schedule']),
                 (error) => {
-                    this.loading = false;
-                    this.loginFailed = error;
+                    this.loading.set(false);
+                    this.loginFailed.set(error);
                 }
             );
     }
 
     onLoginFailedAlertClosed() {
-        this.loginFailed = false;
+        this.loginFailed.set(null);
     }
 }
