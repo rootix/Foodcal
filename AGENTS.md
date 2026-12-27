@@ -35,7 +35,7 @@ No test suite. Before committing: lint, format, verify build.
 
 **`moveMeal`** swaps the two meals when the target slot is already occupied.
 
-**Soft delete:** dishes use `deleted: boolean`; meals are hard-deleted.
+**Soft delete:** dishes use `deleted: boolean`; meals are hard-deleted. `dish.name` is unique across deleted and non-deleted dishes, so creating a dish with the name of a soft-deleted dish revives it (same id, meal history kept) instead of inserting a new row. The lookup of deleted dishes is the one query that reads the raw `dish` table.
 
 **Date conversion:** API strings ↔ `Date` objects via `toDateFromApi()` / `toApiStringFromDate()` in `shared/utils/date-utils.ts`.
 

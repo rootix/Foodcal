@@ -46,7 +46,7 @@ export class DishState {
     private createDish(context: StateContext<DishStateModel>, { dish }: CreateDish) {
         return this.dishService.createDish(dish).pipe(
             tap((newDish) => {
-                context.setState(patch({ dishes: append([Object.assign(newDish, { last_preparation: null })]) }));
+                context.setState(patch({ dishes: append([newDish]) }));
             })
         );
     }
